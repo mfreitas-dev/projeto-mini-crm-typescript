@@ -1,4 +1,12 @@
 import type { Action, Client } from "./types";
+import { Dispatch, createContext } from 'react';
+
+type ClientsContextType = {
+  state: Client[];
+  dispatch: Dispatch<Action>;
+};
+
+const ClientsContext = createContext<ClientsContextType | undefined>(undefined);
 
 export function clientsReducer(state: Client[], action: Action): Client[] {
     switch (action.type){
@@ -17,6 +25,18 @@ export function clientsReducer(state: Client[], action: Action): Client[] {
                 (cliente.id === action.payload.id)
                 ? { ...cliente, status: action.payload.status }
                 : cliente
-                )
+                );
+        default: {
+            const _exhaustiveCheck: never = action;
+            return state;
+        }
     };
+};
+
+type ClientsProviderProps = {
+  children: ReactNode;
+};
+
+export function ClientsProvider({ children }: ClientsProviderProps){
+
 }
