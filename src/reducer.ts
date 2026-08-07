@@ -1,4 +1,4 @@
-import { Action, Client } from "./types";
+import type { Action, Client } from "./types";
 
 export function clientsReducer(state: Client[], action: Action): Client[] {
     switch (action.type){
