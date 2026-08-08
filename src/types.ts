@@ -3,7 +3,7 @@ export type Client = {
     nome: string,
     empresa: string, 
     contato: string, 
-    valor_estimado: number, 
+    valorEstimado: number, 
     status: ClientStatus, 
     criadoEm: string, 
     notas: string

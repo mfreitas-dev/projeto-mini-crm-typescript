@@ -1,5 +1,6 @@
+import { loadState, saveState } from "./load_save_state";
 import type { Action, Client } from "./types";
-import { Dispatch, createContext } from 'react';
+import { type Dispatch, type ReactNode, createContext, useContext, useEffect, useReducer } from 'react';
 
 type ClientsContextType = {
   state: Client[];
@@ -38,5 +39,23 @@ type ClientsProviderProps = {
 };
 
 export function ClientsProvider({ children }: ClientsProviderProps){
+    const [state, dispatch] = useReducer(clientsReducer, [], () => loadState<Client[]>('clients') ?? [] );
 
-}
+    useEffect(() => {
+        saveState('clients', state)
+    }, [state]);
+
+    return (
+        <ClientsContext.Provider value={{state,dispatch}}>
+            {children}
+        </ClientsContext.Provider>
+    )
+};
+
+export function useClients(): ClientsContextType {
+    const contextoClients = useContext(ClientsContext);
+    if(!contextoClients){
+        throw new Error("useClients deve ser usados dentro do ClientsProvider")
+    };
+    return contextoClients
+};
