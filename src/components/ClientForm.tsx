@@ -29,20 +29,20 @@ export function ClientForm(){
     return(
         <div className="ClientForm">
             <form onSubmit={(event) => handleSubmit(event)}>
-                <label htmlFor="">Nome do cliente:</label>
-                <input type="text" value={formData.nome} onChange={(e) => handleChange('nome', e.target.value)} required />
+                <label htmlFor="inputnome">Nome do cliente:</label>
+                <input id="inputnome" type="text" value={formData.nome} onChange={(e) => handleChange('nome', e.target.value)} required />
 
-                <label htmlFor="">Empresa do cliente:</label>
-                <input type="text" value={formData.empresa} onChange={(e) => handleChange('empresa', e.target.value)} required />
+                <label htmlFor="inputempresa">Empresa do cliente:</label>
+                <input id="inputempresa" type="text" value={formData.empresa} onChange={(e) => handleChange('empresa', e.target.value)} required />
 
-                <label htmlFor="">Contato do cliente:</label>
-                <input type="text" value={formData.contato} onChange={(e) => handleChange('contato', e.target.value)} required />
+                <label htmlFor="inputcontato">Contato do cliente:</label>
+                <input id="inputcontato" type="text" value={formData.contato} onChange={(e) => handleChange('contato', e.target.value)} required />
 
-                <label htmlFor="">Valor do investimento:</label>
-                <input type="text" value={formData.valorEstimado} onChange={(e) => handleChange('valorEstimado', e.target.value)} required />
+                <label htmlFor="inputvalor">Valor do investimento:</label>
+                <input id="inputvalor" type="number" value={formData.valorEstimado} onChange={(e) => handleChange('valorEstimado', e.target.value)} required />
 
-                <label htmlFor="">Observ. do cliente:</label>
-                <input type="text" value={formData.notas} onChange={(e) => handleChange('notas', e.target.value)} />
+                <label htmlFor="inputnotas">Observ. do cliente:</label>
+                <input id="inputnotas" type="text" value={formData.notas} onChange={(e) => handleChange('notas', e.target.value)} />
 
                 <button type="submit">Adicionar novo cliente</button>
             </form>

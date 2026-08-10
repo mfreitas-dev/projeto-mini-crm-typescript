@@ -7,6 +7,13 @@ type CardProps = {
 
 export function ClientCard({client}: CardProps){
     const {dispatch} = useClients();
+    const statusLabels: Record<ClientStatus, string> = {
+        lead: 'Lead',
+        proposta: 'Proposta',
+        negociacao: 'Negociação',
+        fechado: 'Fechado',
+        perdido: 'Perdido',
+    };
 
     function proximoStatus(client: Client): void {
         const ORDEM: ClientStatus[] = ['lead', 'proposta', 'negociacao', 'fechado'];
@@ -25,10 +32,11 @@ export function ClientCard({client}: CardProps){
         <h3>Cliente: {client.nome}</h3>
         <p>Empresa: {client.empresa}</p>
         <p>Contato: {client.contato}</p>
-        <p>Status: {client.status}</p>
+        <p>Status: {statusLabels[client.status]}</p>
         <button onClick={() => proximoStatus(client)}>Avançar status</button>
         <p>Valor Estimado: {client.valorEstimado}</p>
         <p>Primeiro contato: {new Date(client.criadoEm).toLocaleDateString('pt-BR')}</p>
+        {client.notas && <p>Observações: {client.notas}</p>}
         </>
     )
 }
