@@ -17,7 +17,8 @@ export function Column({status, clients}: ColumnProps){
 
     return (
         <>
-        <h3>Clientes com status: {statusLabels[status]}</h3>
+        <h3>--Clientes com status: {statusLabels[status]}--</h3>
+        <h4>Valor Total da categoria: R${clients.reduce((acumulador, item) => acumulador + Number(item.valorEstimado), 0)}</h4>
         {clients.map((client) => (
             <ClientCard key={client.id} client={client} />
         ))}
