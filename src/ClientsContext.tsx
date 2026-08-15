@@ -29,6 +29,7 @@ export function clientsReducer(state: Client[], action: Action): Client[] {
                 );
         default: {
             const _exhaustiveCheck: never = action;
+            void _exhaustiveCheck
             return state;
         }
     };
