@@ -20,14 +20,16 @@ export function Board() {
 
     return (
         <div className="board">
-            <label htmlFor="input_filtronome">Busca por nome:</label>
+            <h2>Busca por nome:</h2>
             <input onChange={(event) => setFiltronome(event.target.value)} 
-            type="text" id="input_filtronome" placeholder="Digite o nome do cliente" />
-            <Column status="lead" clients={filtradosLead} />
-            <Column status="proposta" clients={filtradosProposta} />
-            <Column status="negociacao" clients={filtradosNegociacao} />
-            <Column status="fechado" clients={filtradosFechado} />
-            <Column status="perdido" clients={filtradosPerdido} />
+                type="text" id="input_filtronome" placeholder="Digite o nome do cliente" />
+            <div className="columns">
+                <Column status="lead" clients={filtradosLead} />
+                <Column status="proposta" clients={filtradosProposta} />
+                <Column status="negociacao" clients={filtradosNegociacao} />
+                <Column status="fechado" clients={filtradosFechado} />
+                <Column status="perdido" clients={filtradosPerdido} />
+            </div>
         </div>
     )
 };

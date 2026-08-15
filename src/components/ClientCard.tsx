@@ -28,15 +28,18 @@ export function ClientCard({client}: CardProps){
     };
 
     return (
-        <>
-        <h3>Cliente: {client.nome}</h3>
-        <p>Empresa: {client.empresa}</p>
-        <p>Contato: {client.contato}</p>
-        <p>Status: {statusLabels[client.status]}</p>
-        <button onClick={() => proximoStatus(client)}>Avançar status</button>
-        <p>Valor Estimado: {client.valorEstimado}</p>
-        <p>Primeiro contato: {new Date(client.criadoEm).toLocaleDateString('pt-BR')}</p>
-        {client.notas && <p>Observações: {client.notas}</p>}
-        </>
+        <div className="client-card">
+            <h3>Cliente: {client.nome}</h3>
+            <p>Empresa: {client.empresa}</p>
+            <p>Contato: {client.contato}</p>
+            <p>Status: {statusLabels[client.status]}</p>
+            <button onClick={() => proximoStatus(client)}>Avançar status</button>
+            <button id="botaoPerdido" onClick={() => 
+                dispatch({ type: 'MOVE_STATUS', payload: { id: client.id, status: "perdido" } })}
+                >Não quis seguir</button>
+            <p>Valor Estimado: R$ {client.valorEstimado}</p>
+            <p>Primeiro contato: {new Date(client.criadoEm).toLocaleDateString('pt-BR')}</p>
+            {client.notas && <p>Observações: {client.notas}</p>}
+        </div>
     )
-}
+};
