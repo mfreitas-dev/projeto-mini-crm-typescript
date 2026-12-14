@@ -52,7 +52,7 @@ export const clientsRepo = {
         return rowToClient(result.rows[0]);
     },
 
-    async listarclients(): Promise<Client[]> {
+    async listarclientes(): Promise<Client[]> {
         const result = await pool.query<ClientRow>(
             'SELECT * FROM clients ORDER BY criado_em DESC');
         return result.rows.map(rowToClient);

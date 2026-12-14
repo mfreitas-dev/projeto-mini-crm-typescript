@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from "cors";
+import clientsRouter from './routes/clients.routes';
 
 const PORT = process.env.PORT;
 const app = express();
@@ -15,3 +16,5 @@ app.listen(PORT, () => {
 app.get("/health", (_req, res) => {
   res.json({ ok: true });
 });
+
+app.use('/clients', clientsRouter);
