@@ -7,12 +7,17 @@ async function createuserAdmin() {
         const email = process.argv[2];
         const senha = process.argv[3];
         const emailSanitizado = email?.trim().toLowerCase();
+        const senhaSanitizada = senha?.trim();
 
-        if(!emailSanitizado || !senha){
+        if(!emailSanitizado || !senhaSanitizada){
             throw new Error('Email ou senha inválidos/inexistentes');
         }
 
-        const hash = await bcrypt.hash(senha, 10);
+        if (!emailSanitizado.includes('@')) {
+            throw new Error('Formato de email inválido');
+        }
+
+        const hash = await bcrypt.hash(senhaSanitizada, 10);
 
         const admin = usersRepo.criarUsuario(emailSanitizado, hash);
         console.log('Admin criado ==>' + ' ID: ' + (await admin).id + ' EMAIL: ' + (await admin).email)
