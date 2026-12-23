@@ -23,6 +23,4 @@ export const usersRepo = {
             , [email, password_hash]);
         return result.rows[0]
     },
-
-
 }
