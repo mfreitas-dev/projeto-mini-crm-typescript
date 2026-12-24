@@ -1,0 +1,30 @@
+import 'dotenv/config';
+import jwt from 'jsonwebtoken';
+
+export function authMiddleware(req: Request, res: Response, next: Function){
+    const authHeader = req.headers.authorization;
+
+    if(!authHeader || !authHeader.includes('Bearer ')){
+        return res.status(401).json({erro: "Requisicao sem token"})
+    };
+
+    const authHeaderSeparado = authHeader.split(" ");
+    const token = authHeaderSeparado[1];
+
+    const jwtSecret = process.env.JWT_SECRET;
+
+    if (!jwtSecret) {
+        throw new Error('O JWT_SECRET não está configurado');
+    }
+
+    try {
+        const validacao = jwt.verify(token, jwtSecret);
+        req.user = validacao;
+        next();
+    } catch (error) {
+        console.error(error);
+        return res.status(401).json({ erro: 'Token invalido' });
+    }
+
+};
+
