@@ -3,13 +3,12 @@ import bcrypt from 'bcrypt';
 import { usersRepo } from '../queries/users.queries';
 import pool from '../db';
 
-async function createuserAdmin() {
+async function createUserAdmin() {
         const email = process.argv[2];
         const senha = process.argv[3];
         const emailSanitizado = email?.trim().toLowerCase();
-        const senhaSanitizada = senha?.trim();
 
-        if(!emailSanitizado || !senhaSanitizada){
+        if(!emailSanitizado || !senha){
             throw new Error('Email ou senha inválidos/inexistentes');
         }
 
@@ -17,12 +16,12 @@ async function createuserAdmin() {
             throw new Error('Formato de email inválido');
         }
 
-        const hash = await bcrypt.hash(senhaSanitizada, 10);
+        const hash = await bcrypt.hash(senha, 10);
 
-        const admin = usersRepo.criarUsuario(emailSanitizado, hash);
-        console.log('Admin criado ==>' + ' ID: ' + (await admin).id + ' EMAIL: ' + (await admin).email)
+        const admin = await usersRepo.criarUsuario(emailSanitizado, hash);
+        console.log('Admin criado ==>' + ' ID: ' + admin.id + ' EMAIL: ' + admin.email)
 };
 
-createuserAdmin()
+createUserAdmin()
   .catch(console.error)
   .finally(() => pool.end());

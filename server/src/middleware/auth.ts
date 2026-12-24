@@ -1,7 +1,8 @@
 import 'dotenv/config';
+import { NextFunction , Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 
-export function authMiddleware(req: Request, res: Response, next: Function){
+export function authMiddleware(req: Request, res: Response, next: NextFunction){
     const authHeader = req.headers.authorization;
 
     if(!authHeader || !authHeader.includes('Bearer ')){
@@ -19,7 +20,6 @@ export function authMiddleware(req: Request, res: Response, next: Function){
 
     try {
         const validacao = jwt.verify(token, jwtSecret);
-        req.user = validacao;
         next();
     } catch (error) {
         console.error(error);
