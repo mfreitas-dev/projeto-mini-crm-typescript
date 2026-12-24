@@ -17,3 +17,9 @@ export type Action =
     { type: 'EDIT_CLIENT'; payload: { id: string } & Partial<Client> } |
     { type: 'REMOVE_CLIENT'; payload: {id: string} };
 
+export interface UserLogin {
+    email: string,
+    senha: string,
+}
+
+

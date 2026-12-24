@@ -1,12 +1,10 @@
-import 'dotenv/config';
 const API_URL = import.meta.env.VITE_API_URL;
-console.log(API_URL);
 
 function getToken() {
   return localStorage.getItem('token');
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T | null> {
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T | null> {
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
