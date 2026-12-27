@@ -229,3 +229,16 @@ body {
   background: #e31f1f;
   color: #0a0a0a;
 }
+
+.board button {
+    margin-top: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  background: transparent;
+  color: #1fe3a0;
+  border: 1px solid #1fe3a0;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
