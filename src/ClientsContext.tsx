@@ -1,62 +1,90 @@
-import { loadState, saveState } from "./load_save_state";
-import type { Action, Client } from "./types";
-import { type Dispatch, type ReactNode, createContext, useContext, useEffect, useReducer } from 'react';
+import { type ReactNode, createContext, useContext, useEffect, useReducer, useState } from 'react';
+import type { Action, Client, ClientStatus } from './types';
+import { request } from './api';
 
 type ClientsContextType = {
   state: Client[];
-  dispatch: Dispatch<Action>;
+  carregando: boolean;
+  criarCliente: (dados: Omit<Client, 'id' | 'criadoEm' | 'status'>) => Promise<void>;
+  moverStatus: (id: string, status: ClientStatus) => Promise<void>;
+  removerCliente: (id: string) => Promise<void>;
 };
 
 const ClientsContext = createContext<ClientsContextType | undefined>(undefined);
 
 export function clientsReducer(state: Client[], action: Action): Client[] {
-    switch (action.type){
-        case 'ADD_CLIENT':
-            return [...state, {...action.payload, id: crypto.randomUUID()}];
-        case 'REMOVE_CLIENT':
-            return state.filter((cliente) => cliente.id !== action.payload.id);
-        case 'EDIT_CLIENT':
-            return state.map((cliente) => 
-            (cliente.id === action.payload.id) 
-            ? {...cliente, ...action.payload } 
-            : cliente
-        );
-        case 'MOVE_STATUS':
-            return state.map((cliente) =>
-                (cliente.id === action.payload.id)
-                ? { ...cliente, status: action.payload.status }
-                : cliente
-                );
-        default: {
-            const _exhaustiveCheck: never = action;
-            void _exhaustiveCheck
-            return state;
-        }
-    };
-};
+  switch (action.type) {
+    case 'LOAD_CLIENTS':
+      return action.payload;
+    case 'ADD_CLIENT':
+      return [...state, action.payload];
+    case 'REMOVE_CLIENT':
+      return state.filter((cliente) => cliente.id !== action.payload.id);
+    case 'EDIT_CLIENT':
+      return state.map((cliente) =>
+        cliente.id === action.payload.id ? { ...cliente, ...action.payload } : cliente
+      );
+    case 'MOVE_STATUS':
+      return state.map((cliente) =>
+        cliente.id === action.payload.id ? { ...cliente, status: action.payload.status } : cliente
+      );
+    default: {
+      const _exhaustiveCheck: never = action;
+      void _exhaustiveCheck;
+      return state;
+    }
+  }
+}
 
 type ClientsProviderProps = {
   children: ReactNode;
 };
 
-export function ClientsProvider({ children }: ClientsProviderProps){
-    const [state, dispatch] = useReducer(clientsReducer, [], () => loadState<Client[]>('clients') ?? [] );
+export function ClientsProvider({ children }: ClientsProviderProps) {
+  const [state, dispatch] = useReducer(clientsReducer, []);
+  const [carregando, setCarregando] = useState(true);
 
-    useEffect(() => {
-        saveState('clients', state)
-    }, [state]);
+  useEffect(() => {
+    request<Client[]>('/clients')
+      .then((clientes) => {
+        if (clientes) dispatch({ type: 'LOAD_CLIENTS', payload: clientes });
+      })
+      .catch(console.error)
+      .finally(() => setCarregando(false));
+  }, []);
 
-    return (
-        <ClientsContext.Provider value={{state,dispatch}}>
-            {children}
-        </ClientsContext.Provider>
-    )
-};
+  async function criarCliente(dados: Omit<Client, 'id' | 'criadoEm' | 'status'>) {
+    const novo = await request<Client>('/clients', {
+      method: 'POST',
+      body: JSON.stringify(dados),
+    });
+    if (novo) dispatch({ type: 'ADD_CLIENT', payload: novo });
+  }
+
+  async function moverStatus(id: string, status: ClientStatus) {
+    await request(`/clients/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+    dispatch({ type: 'MOVE_STATUS', payload: { id, status } });
+  }
+
+  async function removerCliente(id: string) {
+    await request(`/clients/${id}`, { method: 'DELETE' });
+    dispatch({ type: 'REMOVE_CLIENT', payload: { id } });
+  }
+
+  return (
+    <ClientsContext.Provider value={{ state, carregando, criarCliente, moverStatus, removerCliente }}>
+      {children}
+    </ClientsContext.Provider>
+  );
+}
 
 export function useClients(): ClientsContextType {
-    const contextoClients = useContext(ClientsContext);
-    if(!contextoClients){
-        throw new Error("useClients deve ser usados dentro do ClientsProvider")
-    };
-    return contextoClients
-};
+  const contexto = useContext(ClientsContext);
+  if (!contexto) {
+    throw new Error('useClients deve ser usado dentro do ClientsProvider');
+  }
+  return contexto;
+}

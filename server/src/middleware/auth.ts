@@ -9,8 +9,10 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction){
         return res.status(401).json({erro: "Requisicao sem token"})
     };
 
-    const authHeaderSeparado = authHeader.split(" ");
-    const token = authHeaderSeparado[1];
+    const token = authHeader.split(" ")[1];
+    if (!token) {
+        return res.status(401).json({ erro: "Requisicao sem token" });
+    };
 
     const jwtSecret = process.env.JWT_SECRET;
 

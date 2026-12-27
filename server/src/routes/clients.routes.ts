@@ -5,25 +5,23 @@ const clientsRouter = Router();
 
 clientsRouter.post('/', async (req: Request, res: Response) => {
   try {
-    const { nome,empresa,contato,valor_estimado,notas } = req.body;
-    if (!nome || !empresa || !contato || !valor_estimado) return res.status(400).json({ erro: 'Dados insuficientes para cadastro' });
-    if (typeof nome !== 'string'){return res.status(400).json({ erro: 'Campo Nome inválido' })};
-    if (typeof empresa !== 'string'){return res.status(400).json({ erro: 'Campo Empresa inválido' })};
-    if (typeof contato !== 'string'){return res.status(404).json({ erro: 'Campo Contato inválido' })};
+    const { nome, empresa, contato, valorEstimado, notas } = req.body ?? {};
 
-    let notas_correta;
-    if(!notas){ 
-        notas_correta = ''
-    } else {
-        notas_correta = notas
-    };
-    const valorEstimado = Number(valor_estimado);
-    if (!Number.isFinite(valorEstimado) || valorEstimado < 0) return res.status(400).json({ erro: 'Valor inválido' });
+    if (!nome || !empresa || !contato || valorEstimado === undefined) {
+      return res.status(400).json({ erro: 'Dados insuficientes para cadastro' });
+    }
 
-    const novaCliente = await clientsRepo.criarCliente(nome,empresa,contato,valorEstimado,notas_correta);
-    return res.status(201).json(novaCliente);
+    const valor = Number(valorEstimado);
+    if (!Number.isFinite(valor) || valor < 0) {
+      return res.status(400).json({ erro: 'Valor inválido' });
+    }
+
+    const novoCliente = await clientsRepo.criarCliente(
+      nome, empresa, contato, valor, notas ?? ''
+    );
+    return res.status(201).json(novoCliente);
   } catch (error) {
-    console.error(error);    
+    console.error(error);
     return res.status(500).json({ erro: 'Erro ao criar cliente' });
   }
 });

@@ -6,7 +6,7 @@ type CardProps = {
 };
 
 export function ClientCard({client}: CardProps){
-    const {dispatch} = useClients();
+    const {moverStatus, removerCliente} = useClients();
     const statusLabels: Record<ClientStatus, string> = {
         lead: 'Lead',
         proposta: 'Proposta',
@@ -22,8 +22,7 @@ export function ClientCard({client}: CardProps){
             return 
         } else {
           const localAtual = ORDEM.findIndex((status) => status === client.status);
-          dispatch({ type: 'MOVE_STATUS', 
-                     payload: { id: client.id, status: ORDEM[localAtual+1] } })
+          moverStatus(client.id, ORDEM[localAtual+1]);
         }
     };
 
@@ -34,9 +33,10 @@ export function ClientCard({client}: CardProps){
             <p>Contato: {client.contato}</p>
             <p>Status: {statusLabels[client.status]}</p>
             <button onClick={() => proximoStatus(client)}>Avançar status</button>
-            <button id="botaoPerdido" onClick={() => 
-                dispatch({ type: 'MOVE_STATUS', payload: { id: client.id, status: "perdido" } })}
+            <button id="botaoPerdido" onClick={() => moverStatus(client.id,"perdido")}
                 >Não quis seguir</button>
+            <button id="botaoPerdido" onClick={() => removerCliente(client.id)}
+                >Remover Cliente</button>
             <p>Valor Estimado: R$ {client.valorEstimado}</p>
             <p>Primeiro contato: {new Date(client.criadoEm).toLocaleDateString('pt-BR')}</p>
             {client.notas && <p>Observações: {client.notas}</p>}

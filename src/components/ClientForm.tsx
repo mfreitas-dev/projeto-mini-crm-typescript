@@ -16,14 +16,11 @@ export function ClientForm(){
         setFormData((prev) => ({ ...prev, [campo]: valor }));
     };
 
-    const {dispatch} = useClients();
+    const {criarCliente} = useClients();
 
     function handleSubmit(e: React.SubmitEvent) {
         e.preventDefault();
-        dispatch({
-            type: 'ADD_CLIENT',
-            payload: { ...formData, criadoEm: new Date().toISOString() },
-        });
+        criarCliente(formData);
         setFormData({
             nome: '',
             empresa: '',

@@ -21,7 +21,7 @@ export function Login({ onLogin }: LoginProps){
         
         try {
             const body = JSON.stringify({ email: formData.email, senha: formData.senha });
-            const resposta = await request<{ token: string }>('/auth/login', {method: 'POST', body: body});
+            const resposta = await request<{ token: string }>('/auth/', {method: 'POST', body: body});
             if(resposta){
                 localStorage.setItem('token', resposta.token)
             };
@@ -44,13 +44,13 @@ export function Login({ onLogin }: LoginProps){
                     <input id="inputEmail" 
                     type="email" 
                     value={formData.email} 
-                    onChange={(e) => handleChange('email', e.target.value)} required />
+                    onChange={(e) => handleChange('email', e.target.value)} required autoComplete="email" />
                 </div>
                 <div className="form-group">
                     <label htmlFor="inputSenha">Senha:</label>
                     <input id="inputSenha" 
                     type="password" value={formData.senha} 
-                    onChange={(e) => handleChange('senha', e.target.value)} required />
+                    onChange={(e) => handleChange('senha', e.target.value)} required autoComplete="current-password" />
                 </div>
                 <button type="submit">Fazer Login</button>
             </form>

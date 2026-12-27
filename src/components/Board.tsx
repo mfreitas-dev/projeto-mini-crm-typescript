@@ -4,8 +4,9 @@ import type { Client } from "../types";
 import { Column } from "./Column";
 
 export function Board() {
-    const {state} = useClients();
+    const {state, carregando} = useClients();
     const [filtronome, setFiltronome] = useState<string>("");
+    const [aparecerPerdidos, setAparecerPerdidos] = useState<boolean>(true);
 
     const filtradosLead: Client[] = state.filter((client) => 
         ((client.status === 'lead') && (client.nome.toLowerCase().includes(filtronome.toLowerCase()))));
@@ -23,13 +24,17 @@ export function Board() {
             <h2>Busca por nome:</h2>
             <input onChange={(event) => setFiltronome(event.target.value)} 
                 type="text" id="input_filtronome" placeholder="Digite o nome do cliente" />
-            <div className="columns">
+            <button id={aparecerPerdidos ? "botaoPerdido" : ""} onClick={() => setAparecerPerdidos((anterior) => !anterior)}>{aparecerPerdidos ? "Esconder Perdidos" : "Mostrar Perdidos"}</button>
+            {carregando 
+            ? <p>Carregando...</p> 
+            : <div className="columns">
                 <Column status="lead" clients={filtradosLead} />
                 <Column status="proposta" clients={filtradosProposta} />
                 <Column status="negociacao" clients={filtradosNegociacao} />
-                <Column status="fechado" clients={filtradosFechado} />
-                <Column status="perdido" clients={filtradosPerdido} />
-            </div>
+                <Column status="fechado" clients={filtradosFechado} />                
+                {aparecerPerdidos &&
+                <Column status="perdido" clients={filtradosPerdido} /> }
+            </div>}
         </div>
     )
 };
