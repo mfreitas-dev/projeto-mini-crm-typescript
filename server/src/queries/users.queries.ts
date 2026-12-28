@@ -21,6 +21,8 @@ export const usersRepo = {
         const result = await pool.query<UserRow>(
             'INSERT INTO users (email,password_hash) VALUES ($1,$2) RETURNING id,email'
             , [email, password_hash]);
-        return result.rows[0]
+        const row = result.rows[0];
+        if (!row) throw new Error('INSERT não retornou a linha criada');
+        return row
     },
 }

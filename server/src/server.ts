@@ -19,5 +19,5 @@ app.use("/auth", UsersRouter);
 app.use("/clients", authMiddleware, clientsRouter);
 
 app.listen(PORT, () => {
-  console.log(`=== AVISO 01: Servidor rodando em http://localhost:${PORT} ===`);
+  console.log(`=== Servidor rodando em http://localhost:${PORT} ===`);
 });
