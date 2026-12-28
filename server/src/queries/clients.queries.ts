@@ -49,10 +49,38 @@ export const clientsRepo = {
         const result = await pool.query<ClientRow>(
             "INSERT INTO clients (nome,empresa,contato,valor_estimado,notas) VALUES($1,$2,$3,$4,$5) RETURNING *"
             ,[nome,empresa,contato,valor_estimado,notas]);
-        return rowToClient(result.rows[0]);
+        const row = result.rows[0];
+        if (!row) throw new Error('INSERT não retornou a linha criada');
+        return rowToClient(row);
     },
 
-    async listarclientes(): Promise<Client[]> {
+    async criarClientesEmLote(lista: Omit<Client, 'id' | 'criadoEm' | 'status'>[]): Promise<Client[]> {
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+
+            const criados: Client[] = [];
+            for (const c of lista) {
+                const result = await client.query<ClientRow>(
+                    `INSERT INTO clients (nome, empresa, contato, valor_estimado, notas) VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+                    [c.nome, c.empresa, c.contato, c.valorEstimado, c.notas]
+                );
+                const row = result.rows[0];
+                if (!row) throw new Error('INSERT não retornou a linha criada');
+                criados.push(rowToClient(row));
+            };
+            
+            await client.query('COMMIT');
+            return criados;
+        } catch (error) {
+            await client.query('ROLLBACK');
+            throw error;
+        } finally {
+            client.release();
+        }
+    },
+
+    async listarClientes(): Promise<Client[]> {
         const result = await pool.query<ClientRow>(
             'SELECT * FROM clients ORDER BY criado_em DESC');
         return result.rows.map(rowToClient);

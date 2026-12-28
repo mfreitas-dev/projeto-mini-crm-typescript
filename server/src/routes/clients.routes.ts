@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { clientsRepo } from '../queries/clients.queries';
+import { Client, clientsRepo } from '../queries/clients.queries';
 
 const clientsRouter = Router();
 
@@ -14,7 +14,7 @@ clientsRouter.post('/', async (req: Request, res: Response) => {
     const valor = Number(valorEstimado);
     if (!Number.isFinite(valor) || valor < 0) {
       return res.status(400).json({ erro: 'Valor inválido' });
-    }
+    };
 
     const novoCliente = await clientsRepo.criarCliente(
       nome, empresa, contato, valor, notas ?? ''
@@ -26,15 +26,47 @@ clientsRouter.post('/', async (req: Request, res: Response) => {
   }
 });
 
+clientsRouter.post('/lote', async (req: Request, res: Response) => {
+  try {
+    const lista: Omit<Client, 'id' | 'criadoEm' | 'status'>[] = req.body;
+
+    if (!Array.isArray(lista) || lista.length === 0) {
+      return res.status(400).json({ erro: 'Envie uma lista com pelo menos um cliente' });
+    };
+
+    for (const [i, cliente] of lista.entries()) {
+      const linha = i + 1;
+      if (!cliente.nome || !cliente.empresa || !cliente.contato || cliente.valorEstimado === undefined) {
+        return res.status(400).json({ erro: `Linha ${linha}: dados insuficientes` });
+      };
+      const valor = Number(cliente.valorEstimado);
+      if (!Number.isFinite(valor) || valor < 0) {
+        return res.status(400).json({ erro: `Linha ${linha}: Valor estimado inválido` });
+      };
+      if (typeof cliente.notas !== 'string') {
+        return res.status(400).json({ erro: `Linha ${linha}: notas inválidas` });
+      };
+    };
+
+    const criados = await clientsRepo.criarClientesEmLote(lista);
+    return res.status(201).json(criados);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ erro: 'Erro ao criar clientes em lote' });
+  }
+});
+
 clientsRouter.get('/', async (_req: Request, res: Response) => {
   try {
-    const clientes = await clientsRepo.listarclientes();
+    const clientes = await clientsRepo.listarClientes();
     return res.json(clientes);
   } catch (error) {
     console.error(error); 
     return res.status(500).json({ erro: 'Erro ao buscar clientes' });
   }
 });
+
+
 
 clientsRouter.get('/:id', async (req: Request, res: Response) => {
   try {
