@@ -8,7 +8,7 @@ import { authMiddleware } from './middleware/auth';
 const PORT = process.env.PORT;
 const app = express();
 
-app.use(cors({origin: "https://projeto-mini-crm-typescript.vercel.app/"}));
+app.use(cors({origin: "https://projeto-mini-crm-typescript.vercel.app"}));
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
