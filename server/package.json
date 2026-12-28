@@ -9,7 +9,7 @@
     "start": "node dist/server.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Matheus Bomfim",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
