@@ -8,6 +8,7 @@ type ClientsContextType = {
   criarCliente: (dados: Omit<Client, 'id' | 'criadoEm' | 'status'>) => Promise<void>;
   moverStatus: (id: string, status: ClientStatus) => Promise<void>;
   removerCliente: (id: string) => Promise<void>;
+  importarLote: (lista: Omit<Client, 'id' | 'criadoEm' | 'status'>[]) => Promise<void>;
 };
 
 const ClientsContext = createContext<ClientsContextType | undefined>(undefined);
@@ -41,41 +42,51 @@ type ClientsProviderProps = {
 };
 
 export function ClientsProvider({ children }: ClientsProviderProps) {
-  const [state, dispatch] = useReducer(clientsReducer, []);
-  const [carregando, setCarregando] = useState(true);
+    const [state, dispatch] = useReducer(clientsReducer, []);
+    const [carregando, setCarregando] = useState(true);
 
-  useEffect(() => {
-    request<Client[]>('/clients')
-      .then((clientes) => {
-        if (clientes) dispatch({ type: 'LOAD_CLIENTS', payload: clientes });
-      })
-      .catch(console.error)
-      .finally(() => setCarregando(false));
-  }, []);
+    useEffect(() => {
+        request<Client[]>('/clients')
+        .then((clientes) => {
+            if (clientes) dispatch({ type: 'LOAD_CLIENTS', payload: clientes });
+        })
+        .catch(console.error)
+        .finally(() => setCarregando(false));
+    }, []);
 
-  async function criarCliente(dados: Omit<Client, 'id' | 'criadoEm' | 'status'>) {
-    const novo = await request<Client>('/clients', {
-      method: 'POST',
-      body: JSON.stringify(dados),
-    });
-    if (novo) dispatch({ type: 'ADD_CLIENT', payload: novo });
-  }
+    async function criarCliente(dados: Omit<Client, 'id' | 'criadoEm' | 'status'>) {
+        const novo = await request<Client>('/clients', {
+        method: 'POST',
+        body: JSON.stringify(dados),
+        });
+        if (novo) dispatch({ type: 'ADD_CLIENT', payload: novo });
+    }
 
-  async function moverStatus(id: string, status: ClientStatus) {
-    await request(`/clients/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
-    dispatch({ type: 'MOVE_STATUS', payload: { id, status } });
-  }
+    async function moverStatus(id: string, status: ClientStatus) {
+        await request(`/clients/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+        });
+        dispatch({ type: 'MOVE_STATUS', payload: { id, status } });
+    }
 
-  async function removerCliente(id: string) {
-    await request(`/clients/${id}`, { method: 'DELETE' });
-    dispatch({ type: 'REMOVE_CLIENT', payload: { id } });
-  }
+    async function removerCliente(id: string) {
+        await request(`/clients/${id}`, { method: 'DELETE' });
+        dispatch({ type: 'REMOVE_CLIENT', payload: { id } });
+    }
+
+    async function importarLote(lista: Omit<Client, 'id' | 'criadoEm' | 'status'>[]) {
+        const criados = await request<Client[]>('/clients/lote', {
+            method: 'POST',
+            body: JSON.stringify(lista),
+        });
+        if (criados) {
+            criados.forEach((c) => dispatch({ type: 'ADD_CLIENT', payload: c }));
+        }
+    }
 
   return (
-    <ClientsContext.Provider value={{ state, carregando, criarCliente, moverStatus, removerCliente }}>
+    <ClientsContext.Provider value={{ state, carregando, criarCliente, moverStatus, removerCliente, importarLote }}>
       {children}
     </ClientsContext.Provider>
   );

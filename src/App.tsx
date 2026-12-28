@@ -3,6 +3,7 @@ import { ClientsProvider } from "./ClientsContext";
 import { Board } from "./components/Board";
 import { ClientForm } from "./components/ClientForm";
 import { Login } from "./components/Login";
+import { ImportarLote } from "./components/ImportarLote";
 
 function App() {
   const [logado, setLogado] = useState(() => !!localStorage.getItem('token'));
@@ -13,6 +14,7 @@ function App() {
   return (
     <ClientsProvider>
       <ClientForm/>
+      <ImportarLote />
       <Board />
     </ClientsProvider>
   );
