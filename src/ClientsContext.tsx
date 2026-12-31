@@ -5,6 +5,7 @@ import { request } from './api';
 type ClientsContextType = {
   state: Client[];
   carregando: boolean;
+  erroCarregamento: string | null; 
   criarCliente: (dados: Omit<Client, 'id' | 'criadoEm' | 'status'>) => Promise<void>;
   moverStatus: (id: string, status: ClientStatus) => Promise<void>;
   removerCliente: (id: string) => Promise<void>;
@@ -44,13 +45,17 @@ type ClientsProviderProps = {
 export function ClientsProvider({ children }: ClientsProviderProps) {
     const [state, dispatch] = useReducer(clientsReducer, []);
     const [carregando, setCarregando] = useState(true);
+    const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
 
     useEffect(() => {
-        request<Client[]>('/clients')
+      request<Client[]>('/clients')
         .then((clientes) => {
-            if (clientes) dispatch({ type: 'LOAD_CLIENTS', payload: clientes });
+          setErroCarregamento(null);
+          if (clientes) dispatch({ type: 'LOAD_CLIENTS', payload: clientes });
         })
-        .catch(console.error)
+        .catch((e: unknown) => {
+          setErroCarregamento(e instanceof Error ? e.message : 'Erro ao carregar clientes');
+        })
         .finally(() => setCarregando(false));
     }, []);
 
@@ -86,7 +91,7 @@ export function ClientsProvider({ children }: ClientsProviderProps) {
     }
 
   return (
-    <ClientsContext.Provider value={{ state, carregando, criarCliente, moverStatus, removerCliente, importarLote }}>
+    <ClientsContext.Provider value={{ state, carregando, erroCarregamento, criarCliente, moverStatus, removerCliente, importarLote }}>
       {children}
     </ClientsContext.Provider>
   );

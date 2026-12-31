@@ -4,7 +4,7 @@ import type { Client } from "../types";
 import { Column } from "./Column";
 
 export function Board() {
-    const {state, carregando} = useClients();
+    const {state, carregando, erroCarregamento} = useClients();
     const [filtronome, setFiltronome] = useState<string>("");
     const [aparecerPerdidos, setAparecerPerdidos] = useState<boolean>(true);
 
@@ -25,6 +25,11 @@ export function Board() {
             <input onChange={(event) => setFiltronome(event.target.value)} 
                 type="text" id="input_filtronome" placeholder="Digite o nome do cliente" />
             <button id={aparecerPerdidos ? "botaoPerdido" : ""} onClick={() => setAparecerPerdidos((anterior) => !anterior)}>{aparecerPerdidos ? "Esconder Perdidos" : "Mostrar Perdidos"}</button>
+            {erroCarregamento && (
+                <p className="ImportarLote-erro">
+                    Não foi possível carregar os clientes: {erroCarregamento}
+                </p>
+            )}
             {carregando 
             ? <p>Carregando...</p> 
             : <div className="columns">
